@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI에이전트 활용을 위한 추천 공공데이터 API와 아이디어 탐색기</title>
+  <style>
+    :root {
+      --primary: #1f4e78;
+      --primary-light: #eef4fa;
+      --accent: #2b7de9;
+      --bg: #f6f8fb;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 24px 16px 60px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #2c6aa0);
+      color: #fff;
+      padding: 32px 28px;
+      border-radius: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(31, 78, 120, 0.15);
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+
+    .controls {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
+      border-color: #cbd5e1;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .tag-auto {
+      background: #dcfce7;
+      color: #15803d;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+      color: var(--text);
+    }
+
+    .provider {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .section-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 8px;
+      margin-bottom: 3px;
+    }
+
+    .data-desc {
+      font-size: 0.88rem;
+      color: #334155;
+      margin-bottom: 8px;
+    }
+
+    .idea-list {
+      padding-left: 18px;
+      font-size: 0.86rem;
+      color: #475569;
+      margin-bottom: 16px;
+    }
+
+    .idea-list li {
+      margin-bottom: 3px;
+    }
+
+    .card-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn {
+      flex: 1;
+      padding: 9px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+
+    .btn-detail {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .btn-detail:hover {
+      background: #dce8f5;
+    }
+
+    .btn-copy {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-copy:hover {
+      background: #163a5c;
+    }
+
+    /* 모달 스타일 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      max-width: 640px;
+      width: 100%;
+      border-radius: 16px;
+      padding: 26px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      line-height: 1;
+    }
+
+    .prompt-box {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 14px;
+      border-radius: 10px;
+      font-family: Consolas, monospace;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      margin: 10px 0 14px;
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 2000;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: #fff;
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      grid-column: 1 / -1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📊 AI에이전트 활용을 위한 추천 [공공데이터] API와 [아이디어] 탐색기</h1>
+      <p>AI 에이전트(바이브 코딩) 실습용 · 관심분야/주제를 선택하고 웹 앱 기획 프롬프트를 바로 복사해 웹 앱을 만들어 보세요.</p>
+    </header>
+
+    <section class="controls">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-box"
+        placeholder="관심분야, API 이름, 데이터 항목(예: 미세먼지, 약국, 레시피, 상권)으로 검색하세요..."
+      />
+      <div class="filter-group" id="filterGroup"></div>
+    </section>
+
+    <div class="status-bar">
+      <span id="resultCount">총 11개의 추천 API</span>
+      <span>💡 카드를 클릭하면 <strong>바이브 코딩 추천 프롬프트</strong>를 확인할 수 있습니다.</span>
+    </div>
+
+    <main class="grid" id="apiGrid"></main>
+  </div>
+
+  <!-- 상세 보기 및 프롬프트 복사 모달 -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div>
+          <span class="badge" id="modalCategory">카테고리</span>
+          <h2 id="modalTitle" style="margin-top: 8px;">API 명칭</h2>
+          <p class="provider" id="modalProvider">제공 기관</p>
+        </div>
+        <button class="close-btn" id="closeModalBtn" aria-label="닫기">&times;</button>
+      </div>
+
+      <div class="section-label">📌 주요 제공 데이터</div>
+      <p class="data-desc" id="modalData"></p>
+
+      <div class="section-label">💡 추천 웹 앱 아이디어</div>
+      <ul class="idea-list" id="modalIdeas"></ul>
+
+      <div class="section-label">🤖 AI 에이전트 복붙용 프롬프트 예시</div>
+      <div class="prompt-box" id="modalPrompt"></div>
+
+      <div class="modal-actions">
+        <a id="modalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-detail">공공데이터포털 바로가기 ↗</a>
+        <button id="modalCopyBtn" class="btn btn-copy">프롬프트 복사하기</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">프롬프트가 클립보드에 복사되었습니다!</div>
+
+  <script>
+    const apiList = [
+      {
+        id: 1,
+        category: "사회현안해결",
+        majorTag: "사회안전 · 도시안전 · 시민안전",
+        name: "싱크홀 위험경로 경보서비스",
+        provider: "서울시 지반침하 고위험지역 데이터 (언론 기반)",
+        url: "https://digitalsolveup.kr/project/32",
+        data: "뉴스기사:서울 '땅 꺼짐' 고위험지역 50곳 더 있다‥우리 동네는 어디? (MBC뉴스데스크, 2025. 4. 8)",
+        ideas: [
+        "시민의 안전 보장 및 불안감 해소를 위해 싱크홀 위험경로 경보를 지도에 표시하는 웹 앱(<a href='https://sinkhole-hazard-rout-pvnv.bolt.host/' target='_blank'>앱 결과</a>)"
+        ],
+        prompt:
+        "1. 프로젝트 목표: 시민의 안전 보장 및 불안감 해소를 위해 아래 “서울시 지반침하 고위험지역 목록”을 기반으로 싱크홀 위험경로 경보 반응형 웹 서비스를 만들어줘.\n2. 준비 사항: 싱크홀 데이터 목록: 서울시 지반침하 고위험지역 50곳 목록(출처 : 서울 '땅 꺼짐' 고위험지역 50곳 더 있다‥우리 동네는 어디? (MBC뉴스데스크, 2025. 4. 8)\n3. 기능으로 아래 2가지를 구현해줘.\n1). 싱크홀 위험경로 경보 서비스는 지도에 싱크홀 정보를 표시하고 길찾기 서비스 이용 시 싱크홀 위험지역 우회 경로를 제공해야 해.\n2). 기존 경로에 싱크홀 위험지역이 있다면 경고창이 뜨고 새 경로를 찾을지와 기존 경로를 이용할지 선택하는 안내 팝업이 표시되어야 해."
+      },
+      {
+        id: 2,
+        category: "환경 / 기상",
+        majorTag: "전 관심분야 공통 · 환경 · 기상",
+        name: "기상청_단기예보 조회서비스",
+        provider: "기상청 (공공데이터포털)",
+        url: "https://data.go.kr",
+        data: "기온, 강수확률, 습도, 풍속, 하늘상태(맑음/구름많음/흐림)",
+        ideas: [
+          "오늘 날씨 맞춤 캠퍼스 OOTD(옷차림) 추천 웹 앱",
+          "등교 전 우산 챙김 여부 및 체감온도 알림 대시보드"
+        ],
+        prompt:
+          "기상청 단기예보 API 데이터를 활용해 학생을 위한 '오늘의 캠퍼스 옷차림 & 우산 알림' 단일 HTML 웹 앱을 만들어줘. 사용자가 지역을 선택하면 현재 기온, 강수확률, 습도를 보여주고 기온별 추천 옷차림과 우산 필요 여부를 직관적인 카드 UI로 안내해 줘. 만약 API 호출이나 CORS 오류가 발생하면 현실적인 샘플 날씨 데이터로 자동 전환되어 화면이 정상 작동하게 처리해 줘."
+      },
+      {
+        id: 3,
+        category: "환경 / 보건",
+        majorTag: "환경 · 보건 · 화학",
+        name: "한국환경공단_에어코리아 대기오염정보",
+        provider: "한국환경공단 (공공데이터포털)",
+        url: "https://data.go.kr",
+        data: "시도/측정소별 실시간 미세먼지(PM10), 초미세먼지(PM2.5), 오존 지수",
+        ideas: [
+          "캠퍼스 주변 실시간 미세먼지 신호등 웹 앱",
+          "야외 체육 수업 및 러닝 가능 여부 판단기"
+        ],
+        prompt:
+          "한국환경공단 에어코리아 대기오염정보 API를 연동해 '캠퍼스 야외활동 신호등' 웹 앱을 만들어줘. 측정소별 미세먼지와 초미세먼지 수치를 좋음(파랑), 보통(초록), 나쁨(주황), 매우나쁨(빨강) 신호등 UI로 시각화하고, 야외 러닝이나 환기 추천 여부를 한 줄로 요약해 줘. API 호출 실패 시 샘플 데이터 폴백(Fallback) 기능도 포함해 줘."
+      },
+      {
+        id: 4,
+        category: "관광 / 문화",
+        majorTag: "관광 · 지리 · 문화콘텐츠",
+        name: "한국관광공사_국문 관광정보 서비스_GW",
+        provider: "한국관광공사 (공공데이터포털)",
+        url: "data.go.kr",
+        data: "전국 관광지, 축제/공연, 음식점, 숙박, 위치 좌표(위·경도)",
+        ideas: [
+        "학생 뚜벅이 당일치기 여행 코스 추천기",
+        "지역별 축제 캘린더 및 지도 뷰어"
+        ],
+        prompt:
+        "한국관광공사 국문 관광정보 API를 활용해 '학생 주말 뚜벅이 여행 추천' 웹 앱을 만들어줘. 지역과 테마(관광지, 축제, 음식점)를 필터링하면 카드 형태로 장소 사진, 주소, 개요를 보여주고 '내 여행 코스에 담기' 기능을 넣어줘. API 연동 오류 시 샘플 관광지 데이터로 대체되도록 구현해 줘."
+        },
+        {
+        id: 5,
+        category: "문헌 / 교육",
+        majorTag: "문헌정보 · 국문 · 교육",
+        name: "국립중앙도서관_사서추천도서 / 도서관 정보나루",
+        provider: "국립중앙도서관 (공공데이터포털 / 정보나루)",
+        url: "data4library.kr",
+        data: "분야별 추천 도서, 도서명, 저자, 출판사, 서평, 인기 대출 도서",
+        ideas: [
+        "기분·관심분야별 맞춤 책 추천 큐레이션 앱",
+        "우리 동네 도서관 인기 대출 순위 랭킹 보드"
+        ],
+        prompt:
+        "국립중앙도서관 사서추천도서 API 데이터를 활용해 '학생 관심분야·관심사별 북 큐레이션' 웹 앱을 만들어줘. 인문, 사회, 자연과학 등 분야 버튼을 누르면 추천 도서 목록과 사서 추천사를 깔끔하게 보여주고, 읽고 싶은 책을 북마크하는 기능을 추가해 줘. API 오류 시 샘플 도서 목록이 표시되게 해줘."
+        },
+        {
+        id: 6,
+        category: "보건 / 의료",
+        majorTag: "보건 · 약학 · 간호",
+        name: "건강보험심사평가원_병원정보 / 약국정보서비스",
+        provider: "건강보험심사평가원 (공공데이터포털)",
+        url: "data.go.kr",
+        data: "전국 병·의원 및 약국 위치, 진료과목, 운영시간, 전화번호",
+        ideas: [
+        "자취생 야간·주말 운영 약국/병원 찾기",
+        "진료과목별 캠퍼스 인근 병원 안내 서비스"
+        ],
+        prompt:
+        "건강보험심사평가원 병원 및 약국 정보 API를 활용해 '자취생을 위한 우리 동네 안심 병원·약국 찾기' 웹 앱을 만들어줘. 지역명과 진료과목(내과, 이비인후과, 치과, 약국 등)으로 검색하면 기관명, 주소, 전화번호를 리스트로 보여주고 원클릭 전화 걸기 버튼을 넣어줘. API 호출 실패 시 샘플 데이터로 작동하게 해줘."
+        },
+        {
+        id: 7,
+        category: "경영 / 상권",
+        majorTag: "경영 · 경제 · 상권분석",
+        name: "소상공인시장진흥공단_상가(상권)정보",
+        provider: "소상공인시장진흥공단 (공공데이터포털)",
+        url: "data.go.kr",
+        data: "행정동/반경별 상가 업소명, 업종 분류(카페, 음식점 등), 좌표",
+        ideas: [
+        "대학가 주변 업종별 포화도 분석 대시보드",
+        "우리 학교 앞 1인 혼밥 식당 랜덤 룰렛"
+        ],
+        prompt:
+        "소상공인시장진흥공단 상가(상권)정보 API를 활용해 '대학가 상권 분석 및 점심 메뉴 추천기' 웹 앱을 만들어줘. 특정 상권의 업종별(한식, 카페, 분식 등) 점포 수를 간단한 막대 차트로 비교해 주고, 하단에는 조건에 맞는 식당 하나를 랜덤으로 뽑아주는 룰렛 기능을 넣어줘. API 호출 오류 시 샘플 상권 데이터를 사용해 줘."
+        },
+        {
+        id: 8,
+        category: "행정 / 복지",
+        majorTag: "행정 · 복지 · 사회과학",
+        name: "한국사회보장정보원_중앙부처 복지서비스",
+        provider: "한국사회보장정보원 (공공데이터포털)",
+        url: "data.go.kr",
+        data: "청년·학생 대상 지원금, 장학금, 주거·취업 복지 사업 목록",
+        ideas: [
+        "학생 맞춤형 국가 지원금 필터링 검색기",
+        "놓치기 쉬운 청년 복지 혜택 체크리스트"
+        ],
+        prompt:
+        "한국사회보장정보원 중앙부처 복지서비스 API를 활용해 '학생·청년 맞춤형 지원금 찾기' 웹 앱을 만들어줘. 주거, 장학금, 취업, 생활지원 키워드로 복지 사업을 검색하고, 관심 있는 지원금을 체크리스트에 저장해 신청 마감일을 관리할 수 있게 해줘. API 오류 시 샘플 청년 복지 데이터로 대체해 줘."
+        },
+        {
+        id: 9,
+        category: "체육 / 레저",
+        majorTag: "체육 · 레저 · 스포츠",
+        name: "국민체육진흥공단_전국공공체육시설정보",
+        provider: "국민체육진흥공단 (공공데이터포털)",
+        url: "data.go.kr",
+        data: "지역별 체육관, 수영장, 테니스장, 축구장 위치 및 시설 규모",
+        ideas: [
+        "동아리 대관용 인근 공공체육시설 검색기",
+        "종목별 생활체육 공간 안내 웹 앱"
+        ],
+        prompt:
+        "국민체육진흥공단 전국공공체육시설정보 API를 활용해 '대학 동아리 및 생활체육인을 위한 공공체육시설 찾기' 웹 앱을 만들어줘. 지역과 종목(풋살/축구, 농구, 수영, 테니스 등)을 선택하면 시설명, 주소, 시설 유형을 카드 형태로 보여주고 즐겨찾기 기능을 넣어줘. API 호출 실패 시 샘플 시설 데이터로 작동하게 해줘."
+        },
+        {
+        id: 10,
+        category: "식품 / 헬스케어",
+        majorTag: "식품영양 · 조리 · 헬스케어",
+        name: "식품의약품안전처_조리식품의 레시피 DB",
+        provider: "식품의약품안전처 (공공데이터포털)",
+        url: "data.go.kr",
+        data: "메뉴명, 조리법, 재료 정보, 열량/탄수화물/단백질/나트륨 함량",
+        ideas: [
+        "자취생 냉장고 파먹기 재료 기반 레시피 검색기",
+        "다이어트 식단 칼로리·영양성분 계산기"
+        ],
+        prompt:
+        "식품의약품안전처 조리식품의 레시피 DB API를 활용해 '자취생 냉장고 파먹기 & 영양성분 계산기' 웹 앱을 만들어줘. 보유한 식재료 키워드를 입력하면 해당 재료가 들어간 레시피와 조리 순서, 칼로리·탄단지 영양 정보를 보여주고, 선택한 메뉴들의 총 칼로리를 합산해 주는 기능을 만들어줘. API 오류 시 샘플 레시피 데이터로 표시해 줘."
+        },
+        {
+        id: 11,
+        category: "교통 / 생활편의",
+        majorTag: "교통 · 도시공학 · 생활편의",
+        name: "국토교통부_버스도착정보",
+        provider: "국토교통부 (공공데이터포털)",
+        url: "data.go.kr",
+        data: "정류소별 버스 노선, 도착 예정 시간, 남은 정류장 수",
+        ideas: [
+        "등교 시간 통학버스·시내버스 실시간 도착 알림판",
+        "1교시 지각 방지 출발 타이머 웹 앱"
+        ],
+        prompt:
+        "국토교통부 버스도착정보 API를 활용해 '학생 1교시 지각 방지 버스 도착 알림판' 웹 앱을 만들어줘. 자주 이용하는 정류장을 등록하면 노선별 도착 예정 시간(분)과 남은 정류장 수를 큰 글씨로 보여주고, 5분 이내 도착 시 강조 표시를 해줘. API 연동 실패 시 현실적인 샘플 버스 도착 데이터로 작동하게 처리해 줘."
+        }
+        ];
+    let selectedCategory = "전체분야";
+    let searchQuery = "";
+    let currentModalItem = null;
+    const filterGroup = document.getElementById("filterGroup");
+    const apiGrid = document.getElementById("apiGrid");
+    const searchInput = document.getElementById("searchInput");
+    const resultCount = document.getElementById("resultCount");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const modalCategory = document.getElementById("modalCategory");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalProvider = document.getElementById("modalProvider");
+    const modalData = document.getElementById("modalData");
+    const modalIdeas = document.getElementById("modalIdeas");
+    const modalPrompt = document.getElementById("modalPrompt");
+    const modalLink = document.getElementById("modalLink");
+    const modalCopyBtn = document.getElementById("modalCopyBtn");
+    const toast = document.getElementById("toast");
+    // 카테고리 버튼 생성
+    function renderFilters() {
+      const categories = ["전체분야", ...new Set(apiList.map((item) => item.category))];
+      filterGroup.innerHTML = "";
+      categories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.className = `filter-btn ${cat === selectedCategory ? "active" : ""}`;
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          selectedCategory = cat;
+          renderFilters();
+          renderCards();
+        });
+        filterGroup.appendChild(btn);
+      });
+    }
+    // 카드 목록 렌더링
+    function renderCards() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = apiList.filter((item) => {
+        const matchCategory = selectedCategory === "전체분야" || item.category === selectedCategory;
+        const matchQuery =
+          !q ||
+          item.name.toLowerCase().includes(q) ||
+          item.majorTag.toLowerCase().includes(q) ||
+          item.data.toLowerCase().includes(q) ||
+          item.ideas.some((idea) => idea.toLowerCase().includes(q));
+        return matchCategory && matchQuery;
+      });
+      resultCount.textContent = `총 ${filtered.length}개의 추천 API`;
+      apiGrid.innerHTML = "";
+      if (filtered.length === 0) {
+        apiGrid.innerHTML = `<div class="empty-state">조건에 일치하는 공공데이터 API가 없습니다.<br/>다른 키워드로 검색하거나 '전체분야' 카테고리를 선택해 보세요.</div>`;
+        return;
+      }
+      filtered.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <div>
+            <div class="badge-row">
+              <span class="badge">${item.category}</span>
+              <span class="tag-auto">API사용요청 자동승인</span>
+            </div>
+            <h2>${item.id}. ${item.name}</h2>
+            <p class="provider">${item.provider}</p>
+            <div class="section-label">주요 제공 데이터</div>
+            <p class="data-desc">${item.data}</p>
+            <div class="section-label">웹 앱 아이디어 예시</div>
+            <ul class="idea-list">
+              ${item.ideas.map((idea) => `<li>${idea}</li>`).join("")}
+            </ul>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-detail" type="button">프롬프트 보기</button>
+            <button class="btn btn-copy" type="button">프롬프트 복사</button>
+          </div>
+        `;
+        card.addEventListener("click", (e) => {
+          if (e.target.closest(".btn-copy")) {
+            copyText(item.prompt);
+            return;
+          }
+          openModal(item);
+        });
+        apiGrid.appendChild(card);
+      });
+    }
+    function openModal(item) {
+      currentModalItem = item;
+      modalCategory.textContent = item.majorTag;
+      modalTitle.textContent = `${item.id}. ${item.name}`;
+      modalProvider.textContent = item.provider;
+      modalData.textContent = item.data;
+      modalIdeas.innerHTML = item.ideas.map((idea) => `<li>${idea}</li>`).join("");
+      modalPrompt.textContent = item.prompt;
+      modalLink.href = /^https?:\/\//i.test(item.url) ? item.url : `https://${item.url}`;
+      modalBackdrop.classList.add("open");
+    }
+    function closeModal() {
+      modalBackdrop.classList.remove("open");
+    }
+    function copyText(text) {
+      const showToast = () => {
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2000);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(showToast).catch(() => fallbackCopy(text, showToast));
+      } else {
+        fallbackCopy(text, showToast);
+      }
+    }
+    function fallbackCopy(text, callback) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        if (document.execCommand("copy")) callback();
+      } finally {
+        document.body.removeChild(textarea);
+      }
+    }
+    searchInput.addEventListener("input", (e) => {
+    searchQuery = e.target.value;
+    renderCards();
+    });
+    closeModalBtn.addEventListener("click", closeModal);
+    modalBackdrop.addEventListener("click", (e) => {
+    if (e.target === modalBackdrop) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalBackdrop.classList.contains("open")) closeModal();
+    });
+    modalCopyBtn.addEventListener("click", () => {
+    if (currentModalItem) copyText(currentModalItem.prompt);
+    });
+    // 초기화
+    renderFilters();
+    renderCards();
+  </script>
+</body>
+</html>
